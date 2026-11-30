@@ -27,6 +27,8 @@ import javax.validation.constraints.Size;
 import static org.springframework.util.ObjectUtils.isEmpty;
 
 @AllArgsConstructor
+@NoArgsConstructor
+@Data
 @Getter
 @Setter
 @ToString
@@ -54,6 +56,7 @@ public class User {
     private String name;
     private Gender gender;
     private String mobileNumber;
+    private String countryCode;
 
     @Email
     private String emailId;
@@ -199,6 +202,7 @@ public class User {
         roles = null;
         accountLocked = null;
         accountLockedDate = null;
+        active = null;
     }
 
     @JsonIgnore
@@ -219,6 +223,7 @@ public class User {
     public OtpValidationRequest getOtpValidationRequest() {
         return OtpValidationRequest.builder()
                 .mobileNumber(mobileNumber)
+                .countryCode(countryCode)
                 .tenantId(tenantId)
                 .otpReference(otpReference)
                 .build();
