@@ -174,7 +174,7 @@ public class RoleControllerTest {
 		responseInfo.setApiId("org.egov.accesscontrol");
 		responseInfo.setMsgId("20170310130900");
 		responseInfo.setResMsgId("uief87324");
-		responseInfo.setTs(1491762629619l);
+		responseInfo.setTs("Thu Mar 09 18:30:00 UTC 2017");
 		responseInfo.setVer("1.0");
 
 		when(responseInfoFactory.createResponseInfoFromRequestInfo(any(RequestInfo.class), any(Boolean.class)))

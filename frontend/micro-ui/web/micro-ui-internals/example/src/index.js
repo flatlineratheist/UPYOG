@@ -2,23 +2,49 @@ import React from "react";
 import ReactDOM from "react-dom";
 
 import { initLibraries } from "@upyog/digit-ui-libraries";
-
-import { initHRMSComponents } from "@upyog/digit-ui-module-hrms";
-
+import { PGRReducers } from "@upyog/digit-ui-module-pgr";
+import { PTModule, PTLinks, PTComponents } from "@upyog/digit-ui-module-pt";
+import { MCollectModule, MCollectLinks } from "@upyog/digit-ui-module-mcollect";
+// import { TLModule, TLLinks } from "@nudmcdgnpm/upyog-ui-module-tl";
+import { initFSMComponents } from "@nudmcdgnpm/upyog-ui-module-fsm";
+import { initPGRComponents } from "@nudmcdgnpm/digit-ui-module-pgr";
+import { initDSSComponents } from "@upyog/digit-ui-module-dss";
+import { initHRMSComponents } from "@nudmcdgnpm/digit-ui-module-hrms";
+import { initReceiptsComponents, ReceiptsModule } from "@upyog/digit-ui-module-receipts";
+// import { initReportsComponents } from "@upyog/digit-ui-module-reports";
+import { initMCollectComponents } from "@upyog/digit-ui-module-mcollect";
+import { initTLComponents } from "@nudmcdgnpm/upyog-ui-module-tl";
 import { PaymentModule, PaymentLinks, paymentConfigs } from "@upyog/digit-ui-module-common";
-import { HRMSModule } from "@upyog/digit-ui-module-hrms";
-
+import { HRMSModule } from "@nudmcdgnpm/digit-ui-module-hrms";
+import { initOBPSComponents } from "@nudmcdgnpm/upyog-ui-module-obps";
+import { initEngagementComponents } from "@upyog/digit-ui-module-engagement";
+import { initNOCComponents } from "@nudmcdgnpm/upyog-ui-module-noc";
+import { initWSComponents } from "@nudmcdgnpm/upyog-ui-module-ws";
 import { DigitUI } from "@upyog/digit-ui-module-core";
-
-import { BMCLinks, BMCModule, initBMCComponents } from "@tattvafoundation/digit-ui-module-bmc";
-import { DEONARModule, initDEONARComponents } from "@tattvafoundation/digit-ui-module-deonar";
-
+import { initCommonPTComponents } from "@nudmcdgnpm/upyog-ui-module-commonpt";
+import { initBillsComponents, BillsModule } from "@upyog/digit-ui-module-bills";
 
 // import {initCustomisationComponents} from "./customisations";
 
-// import { PGRModule, PGRLinks } from "@egovernments/digit-ui-module-pgr";
+// import { PGRModule, PGRLinks } from "@upyog/digit-ui-module-pgr";
 // import { Body, TopBar } from "@upyog/digit-ui-react-components";
-import "@upyog-niua/upyog-css/example/index.css";
+import "@nudmcdgnpm/upyog-css";
+
+import { PTRModule, PTRLinks, PTRComponents } from "@upyog/upyog-ui-module-ptr";
+import { ASSETComponents, ASSETLinks, ASSETModule } from "@upyog/upyog-ui-module-asset";
+
+import { 
+  EWModule, 
+  EWLinks, 
+  EWComponents }
+  from "@upyog/upyog-ui-module-ew";
+
+import { SVComponents, SVLinks, SVModule } from "@upyog/upyog-ui-module-sv";
+import {CHBModule,CHBLinks,CHBComponents} from "@upyog/upyog-ui-module-chb";
+import {ADSModule,ADSLinks,ADSComponents} from "@upyog/upyog-ui-module-ads";
+import { WTModule, WTLinks, WTComponents } from "@nudmcdgnpm/upyog-ui-module-wt";
+import { VENDORComponents, VENDORLinks, VENDORModule } from "@nudmcdgnpm/upyog-ui-module-vendor";
+import { PGRAIComponents, PGRAILinks, PGRAIModule } from "@nudmcdgnpm/upyog-ui-module-pgrai";
 // import * as comps from "@upyog/digit-ui-react-components";
 
 // import { subFormRegistry } from "@upyog/digit-ui-libraries";
@@ -28,19 +54,50 @@ import { pgrCustomizations, pgrComponents } from "./pgr";
 var Digit = window.Digit || {};
 
 const enabledModules = [
+  "Tqm",
+  "PGR",
+  "FSM",
   "Payment",
+  "PT",
+  "QuickPayLinks",
+  "DSS",
+  "MCollect",
   "HRMS",
-  "BMC",
-  "DEONAR"
+  "TL",
+  "Receipts",
+  "Reports",
+  "OBPS",
+  "Engagement",
+  "NOC",
+  "WS",
+  "CommonPT",
+  "NDSS",
+  "Bills",
+  "SW",
+  "BillAmendment",
+  "FireNoc",
+  "Birth",
+  "Death",
+  "PTR",
+  "ASSET",
+  "ADS",
+  "SV",
+  "EW",
+  "CHB",
+  "WT",
+  "VENDOR",
+  "MT",
+  "PGRAI",
+  "TP"
 ];
 
 const initTokens = (stateCode) => {
   const userType = window.sessionStorage.getItem("userType") || process.env.REACT_APP_USER_TYPE || "CITIZEN";
 
-  const token = window.localStorage.getItem("token")|| process.env[`REACT_APP_${userType}_TOKEN`];
- 
-  const citizenInfo = window.localStorage.getItem("Citizen.user-info")
- 
+  const token = window.localStorage.getItem("token") || process.env[`REACT_APP_${userType}_TOKEN`];
+
+  const citizenInfo = window.localStorage.getItem("Citizen.user-info");
+
   const citizenTenantId = window.localStorage.getItem("Citizen.tenant-id") || stateCode;
 
   const employeeInfo = window.localStorage.getItem("Employee.user-info");
@@ -63,22 +120,68 @@ const initTokens = (stateCode) => {
 
 const initDigitUI = () => {
   window?.Digit.ComponentRegistryService.setupRegistry({
+    ...pgrComponents,
     PaymentModule,
     ...paymentConfigs,
     PaymentLinks,
+    PTModule,
+    PTLinks,
+    ...PTComponents,
+    MCollectLinks,
+    MCollectModule,
     HRMSModule,
-    BMCModule,
-    BMCLinks,
-    DEONARModule
+    ReceiptsModule,
+    BillsModule,
+    PTRModule,
+    PTRLinks,
+    ...PTRComponents,
+    // TLModule,
+    // TLLinks,
+    ASSETModule,
+    ASSETLinks,
+    ...ASSETComponents,
+    ADSLinks,
+  ADSModule,
+  ...ADSComponents,
+  SVModule,
+  SVLinks,
+  ...SVComponents,
+  EWModule,
+  EWLinks,
+  ...EWComponents,
+  CHBModule,
+  CHBLinks,
+  ...CHBComponents,
+  WTModule,
+  WTLinks,
+  ...WTComponents,
+  VENDORModule,
+  VENDORLinks,
+  ...VENDORComponents,
+  PGRAIModule,
+  PGRAILinks,
+  ...PGRAIComponents
   });
 
-  
+  initFSMComponents();
+  initPGRComponents();
+  initDSSComponents();
+  initMCollectComponents();
   initHRMSComponents();
-  initDEONARComponents();
-  initBMCComponents();
+  initTLComponents();
+  initReceiptsComponents();
+  // initReportsComponents();
+  initOBPSComponents();
+  initEngagementComponents();
+  initNOCComponents();
+  initWSComponents();
+  initCommonPTComponents();
+  initBillsComponents();
+
   // initCustomisationComponents();
 
   const moduleReducers = (initData) => ({
+    pgr: PGRReducers(initData),
   });
 
   window.Digit.Customizations = {

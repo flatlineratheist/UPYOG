@@ -1,4 +1,4 @@
-import { Banner, Card, CardText, LinkButton, SubmitBar, Toast } from "@egovernments/digit-ui-react-components";
+import { Banner, Card, CardText, LinkButton, SubmitBar, Toast } from "@upyog/digit-ui-react-components";
 import React, { useState, useEffect } from "react";
 import { Link, useHistory } from "react-router-dom";
 import { useTranslation } from "react-i18next";
@@ -42,6 +42,8 @@ const EDCRAcknowledgement = (props) => {
   const isMobile = window.Digit.Utils.browser.isMobile();
   const { data:homePageUrlLinks , isLoading: homePageUrlLinksLoading } = Digit.Hooks.obps.useMDMS(state, "BPA", ["homePageUrlLinks"]);
   const { isMdmsLoading, data: mdmsData } = Digit.Hooks.obps.useMDMS(state, "BPA", ["RiskTypeComputation"]);
+  //const { isMdmsLoading, data: mdmsData } = Digit.Hooks.obps.useMDMS(state, "BPA", ["GaushalaFees","MalbaCharges","LabourCess"]);
+
 
   useEffect(() => {
     if (!homePageUrlLinksLoading && homePageUrlLinks?.BPA?.homePageUrlLinks?.length > 0) {
@@ -58,12 +60,27 @@ const EDCRAcknowledgement = (props) => {
 }, [!homePageUrlLinksLoading]);
 
 
-  const printReciept = async () => {
-    var win = window.open(edcrData.planReport, '_blank');
+const printReciept = () => {
+  try {
+    let fileUrl = edcrData?.planReport;
+
+    if (!fileUrl) return;
+
+    // Force HTTPS only if it is HTTP
+    if (fileUrl.startsWith("http://")) {
+      fileUrl = fileUrl.replace(/^http:\/\//i, "https://");
+    }
+
+    const win = window.open(fileUrl, "_blank", "noopener,noreferrer");
+
     if (win) {
       win.focus();
     }
-  };
+  } catch (e) {
+    console.error("EDCR download failed", e);
+    alert("Unable to download scrutiny report. Please try again.");
+  }
+};
 
   const routeToBPAScreen = async () => {
     history.push(

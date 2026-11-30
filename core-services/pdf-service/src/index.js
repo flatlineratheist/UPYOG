@@ -115,7 +115,10 @@ var fontDescriptors = {
   },
   BalooPaaji:{
     normal: "src/fonts/BalooPaaji2-Regular.ttf",
-    bold: "src/fonts/BalooPaaji2-Bold.ttf"
+    bold: "src/fonts/BalooPaaji2-Bold.ttf",
+  },
+  AnmolUni:{
+    normal: "src/fonts/AnmolUni.ttf"
   }
 };
 
@@ -123,7 +126,8 @@ var defaultFontMapping = {
   en_IN: 'default',
   hi_IN: 'default',
   pn_IN: 'BalooPaaji',
-  od_IN: 'BalooBhaina'
+  od_IN: 'BalooBhaina',
+  pn_IN: 'AnmolUni'
 }
 
 const printer = new pdfMakePrinter(fontDescriptors);
@@ -184,6 +188,7 @@ const createPdfBinary = async (
       var dbInsertBulkRecords = [];
       // instead of awaiting the promise, use process.nextTick to asynchronously upload the receipt
       //
+        //logger.info('In PDF Generate');
       process.nextTick(function () {
         uploadFiles(
             dbInsertSingleRecords,
@@ -277,6 +282,8 @@ const uploadFiles = async (
     objectCopy.footer = convertFooterStringtoFunctionIfExist(
       formatconfig.footer
     );
+
+     //logger.info('In PDF Next Generate');
     const doc = printer.createPdfKitDocument(objectCopy);
     let fileNameAppend = "-" + new Date().getTime();
     // let filename="src/pdfs/"+key+" "+fileNameAppend+".pdf"
@@ -296,6 +303,7 @@ const uploadFiles = async (
       var data = Buffer.concat(chunks);
       fileStoreAPICall(filename, tenantId, data)
         .then((result) => {
+          //logger.info('In Filestore call response');
           listOfFilestoreIds.push(result);
           if (!isconsolidated) {
             dbInsertSingleRecords.push({
@@ -382,8 +390,7 @@ app.post(
         res,
         (response) => {
           // doc successfully created
-          res.status(201);
-          res.json({
+          return res.status(201).json({
             ResponseInfo: requestInfo,
             message: response.message,
             filestoreIds: response.filestoreIds,
@@ -398,9 +405,7 @@ app.post(
           });
         },
         (error) => {
-          res.status(400);
-          // doc creation error
-          res.json({
+          return res.status(400).json({
             ResponseInfo: requestInfo,
             message: "error in createPdfBinary " + error.message,
           });
@@ -409,8 +414,7 @@ app.post(
       //
     } catch (error) {
       logger.error(error.stack || error);
-      res.status(400);
-      res.json({
+      return res.status(400).json({
         ResponseInfo: requestInfo,
         message: "some unknown error while creating: " + error.message,
       });
@@ -474,8 +478,7 @@ app.post(
       }
     } catch (error) {
       logger.error(error.stack || error);
-      res.status(400);
-      res.json({
+      return res.status(400).json({
         message: "some unknown error while creating: " + error.message,
       });
     }
@@ -496,8 +499,7 @@ app.post(
         (jobid == undefined || jobid.trim() == "") &&
         (entityid == undefined || entityid.trim() == "")
       ) {
-        res.status(400);
-        res.json({
+        return res.status(400).json({
           ResponseInfo: requestInfo,
           message: "jobid and entityid both can not be empty",
         });
@@ -519,7 +521,7 @@ app.post(
             // doc successfully created
             res.status(responseBody.status);
             delete responseBody.status;
-            res.json({
+            return res.json({
               ResponseInfo: requestInfo,
               ...responseBody
             });
@@ -528,8 +530,7 @@ app.post(
       }
     } catch (error) {
       logger.error(error.stack || error);
-      res.status(400);
-      res.json({
+      return res.status(400).json({
         ResponseInfo: requestInfo,
         message: "some unknown error while searching: " + error.message,
       });
@@ -543,15 +544,13 @@ app.post(
     let requestInfo;
     try {
       requestInfo = get(req.body, "RequestInfo");
-      res.status(200);
-      res.json({
+      return res.status(200).json({
           ResponseInfo: requestInfo,
           unregisteredLocalisationCodes: unregisteredLocalisationCodes,
         });
     } catch (error) {
       logger.error(error.stack || error);
-      res.status(400);
-      res.json({
+      return res.status(400).json({
         ResponseInfo: requestInfo,
         message: "Error while retreving the codes",
       });
@@ -579,15 +578,13 @@ app.post(
           unregisteredLocalisationCodes.splice(index, 1);
         }
       });
-      res.status(200);
-      res.json({
+      return res.status(200).json({
           ResponseInfo: requestInfo,
           unregisteredLocalisationCodes: unregisteredLocalisationCodes,
         });
     } catch (error) {
       logger.error(error.stack || error);
-      res.status(400);
-      res.json({
+      return res.status(400).json({
         ResponseInfo: requestInfo,
         message: "Error while retreving the codes",
       });
@@ -609,15 +606,13 @@ app.post(
 
       let data = await getBulkPdfRecordsDetails(uuid, offset, limit, jobId);
       if(data.length<=0){
-        res.status(400);
-        res.json({
+        return res.status(400).json({
             ResponseInfo: requestInfo,
             message: `Group bill pdf records details are not present for the employee ${requestInfo.userInfo.name} .Please trigger a bulk bill creation process`,
           });
       }
       else{
-        res.status(200);
-        res.json({
+        return res.status(200).json({
             ResponseInfo: requestInfo,
             groupBillrecords: data,
           });
@@ -626,8 +621,7 @@ app.post(
       
     } catch (error) {
       logger.error(error.stack || error);
-      res.status(400);
-      res.json({
+      return res.status(400).json({
         ResponseInfo: requestInfo,
         message: "Error while retreving the details",
       });
@@ -661,15 +655,13 @@ app.post(
         }
       }
       
-      res.status(200);
-      res.json({
+     return res.status(200).json({
             ResponseInfo: requestInfo,
             Message: "Bulk PDF records details are clear",
       });
     } catch (error) {
       logger.error(error.stack || error);
-      res.status(400);
-      res.json({
+      return res.status(400).json({
         ResponseInfo: requestInfo,
         message: "Error while clearing the Bulk PDF records details",
       });
@@ -687,8 +679,7 @@ app.post(
     try {
 
       if( !jobId || !uuid){
-        res.status(400);
-        res.json({
+        return res.status(400).json({
           ResponseInfo: requestInfo,
           message: "jobid or userid can not be empty",
         });
@@ -696,15 +687,13 @@ app.post(
       else{
         let errorMap = await cancelBulkPdfProcess(requestInfo, jobId, uuid);
         if(errorMap != undefined && errorMap.length>=1){
-          res.status(400);
-          res.json({
+          return res.status(400).json({
               ResponseInfo: requestInfo,
               errorMessage: errorMap,
         });
         }
         else{
-          res.status(200);
-          res.json({
+          return res.status(200).json({
                 ResponseInfo: requestInfo,
                 Message: `Bulk PDF process with job id: ${jobId} is cancel`,
           });
@@ -713,8 +702,7 @@ app.post(
       }
     } catch (error) {
       logger.error(error.stack || error);
-      res.status(400);
-      res.json({
+      return res.status(400).json({
         ResponseInfo: requestInfo,
         message: "Error while clearing the Bulk PDF records details",
       });
@@ -736,15 +724,13 @@ app.post(
 
       let data = await getDefaulterPdfRecordsDetails(uuid, offset, limit, jobId);
       if(data.length<=0){
-        res.status(400);
-        res.json({
+       return res.status(400).json({
             ResponseInfo: requestInfo,
             message: `Defaulter Notice pdf records details are not present for the employee ${requestInfo.userInfo.name} .Please trigger a bulk bill creation process`,
           });
       }
       else{
-        res.status(200);
-        res.json({
+        return res.status(200).json({
             ResponseInfo: requestInfo,
             groupBillrecords: data,
           });
@@ -753,8 +739,7 @@ app.post(
       
     } catch (error) {
       logger.error(error.stack || error);
-      res.status(400);
-      res.json({
+      return res.status(400).json({
         ResponseInfo: requestInfo,
         message: "Error while retreving the details",
       });
@@ -927,6 +912,7 @@ export const createAndSave = async (
       moduleName
     ).catch((err) => {
       logger.error(err.stack || err);
+      logger.info('In Created PDF Binay Error');
       errorCallback({
         message: "error occurred in createPdfBinary call: " + (typeof err === "string") ?
           err :
@@ -1098,15 +1084,40 @@ const generateQRCodes = async (
     "$.DataConfigs.mappings.*.mappings.*.qrcodeConfig.*"
   );
 
+  // Add Module key for which QR code generation is required
+  const moduleKey = [
+    'mcollect-challan',
+    'firenoc-receipt',
+    'property-receipt',
+    'bpa-receipt',
+    'consolidatedreceipt',
+    'tradelicense-receipt',
+    'fsm-receipt',
+    'misc-receipt',
+    'ws-onetime-receipt',
+    'chbservice-receipt',
+    'advservice-receipt',
+    'advpermissionletter',
+    'svservice-receipt',
+    'svcertificate',
+    'svidentitycard',
+    'cnd-service',
+    'request-service.water_tanker-receipt',
+    'request-service.mobile_toilet-receipt',
+    'chbpermissionletter',
+    'advpermissionletter'
+  ];
+
   for (var i = 0, len = qrcodeMappings.length; i < len; i++) {
     let qrmapping = qrcodeMappings[i];
     let varname = qrmapping.variable;
     let urlQR='',qrtext;
-    if(key == 'mcollect-challan' || key == 'firenoc-receipt' || key == 'property-receipt' || key == 'bpa-receipt' || key == 'consolidatedreceipt' || key == 'tradelicense-receipt' || key == 'fsm-receipt' || key == 'misc-receipt' || key == 'ws-onetime-receipt')
+    if(moduleKey.includes(key))
     {
       urlQR=egov_host;
-
       urlQR=urlQR.concat(qrmapping.value);
+
+      //urlQR=qrmapping.value.concat(" ").concat(urlQR);
     }
     if(urlQR=='')
     qrtext = mustache.render(qrmapping.value, variableTovalueMap);
@@ -1169,8 +1180,7 @@ const validateRequest = (req, res, key, tenantId, requestInfo) => {
     errorMessage += ` no config found for key ${key}`;
   }
   if (res && errorMessage !== "") {
-    res.status(400);
-    res.json({
+    return res.status(400).json({
       message: errorMessage,
       ResponseInfo: requestInfo,
     });

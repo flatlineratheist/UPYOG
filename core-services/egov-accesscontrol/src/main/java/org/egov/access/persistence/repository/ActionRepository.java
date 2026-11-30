@@ -40,16 +40,7 @@
 
 package org.egov.access.persistence.repository;
 
-import java.io.UnsupportedEncodingException;
-import java.sql.Date;
-import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.Iterator;
-import java.util.List;
-import java.util.Map;
-import java.util.Map.Entry;
-import java.util.Set;
-
+import com.jayway.jsonpath.JsonPath;
 import org.egov.access.domain.model.Action;
 import org.egov.access.persistence.repository.querybuilder.ActionQueryBuilder;
 import org.egov.access.persistence.repository.rowmapper.ActionSearchRowMapper;
@@ -58,7 +49,7 @@ import org.egov.access.web.contract.action.ActionRequest;
 import org.egov.access.web.contract.action.ActionService;
 import org.egov.access.web.contract.action.Module;
 import org.egov.common.contract.request.RequestInfo;
-import org.egov.common.utils.MultiStateInstanceUtil;
+//import org.egov.common.utils.MultiStateInstanceUtil;
 import org.egov.mdms.model.MasterDetail;
 import org.egov.mdms.model.MdmsCriteria;
 import org.egov.mdms.model.MdmsCriteriaReq;
@@ -75,7 +66,10 @@ import org.springframework.jdbc.support.rowset.SqlRowSet;
 import org.springframework.stereotype.Repository;
 import org.springframework.web.client.RestTemplate;
 
-import com.jayway.jsonpath.JsonPath;
+import java.io.UnsupportedEncodingException;
+import java.sql.Date;
+import java.util.*;
+import java.util.Map.Entry;
 
 @Repository
 public class ActionRepository {
@@ -107,12 +101,11 @@ public class ActionRepository {
 	private String actionMaster;
 	@Value("${mdms.actionstest.path}")
 	private String actionTestPath;
-
-
 	
-	@Autowired
-	private MultiStateInstanceUtil centralInstanceUtil;
+//	@Autowired
+//	private MultiStateInstanceUtil centralInstanceUtil;
 	
+
 	@Autowired
 	private NamedParameterJdbcTemplate namedParameterJdbcTemplate;
 	
@@ -554,20 +547,29 @@ public List<Action> getAllMDMSActions(ActionRequest actionRequest) throws JSONEx
 		actSearchFilter = actSearchFilter.replaceAll("\\$actionid", actionids.toString());
 		actFilter = actFilter.replaceAll("\\$enabled", enabled.toString());
 		
-		MdmsCriteriaReq actionmcq = new MdmsCriteriaReq();
-		List<MasterDetail> actionmasterDetails = new ArrayList<MasterDetail>();
-		List<ModuleDetail> actionmoduleDetail = new ArrayList<ModuleDetail>();
-		actionmcq.setRequestInfo(getRInfo());
-		MdmsCriteria actionMasterCriteria = new MdmsCriteria();
-		actionMasterCriteria.setTenantId(centralInstanceUtil.getStateLevelTenant(tenantid));
-		if (actionRequest.getEnabled() != null) {
-			getMdmsActionCriteria(actionRequest, actFilter, actionmcq, actionmasterDetails, actionmoduleDetail,
-					actionMasterCriteria);
-		} else {
-			getMdmsActionCriteria(actionRequest, actSearchFilter, actionmcq, actionmasterDetails, actionmoduleDetail,
-					actionMasterCriteria);
-		}
 
+		
+		 MdmsCriteriaReq actionmcq = new MdmsCriteriaReq();
+			List<MasterDetail> actionmasterDetails = new ArrayList<MasterDetail>();
+			List<ModuleDetail> actionmoduleDetail = new ArrayList<ModuleDetail>();
+			actionmcq.setRequestInfo(getRInfo());
+			MdmsCriteria actionmc = new MdmsCriteria();
+			 if(tenantid.contains(".")){
+				 String[] stateid = tenantid.split("\\.");
+				 actionmc.setTenantId(stateid[0]);
+				 
+			 } else {
+				 actionmc.setTenantId(tenantid);
+				 
+			 }
+			 if(actionRequest.getEnabled() != null){
+			getMdmsActionCriteria(actionRequest, actFilter, actionmcq, actionmasterDetails, actionmoduleDetail,
+					actionmc);
+			 } else {
+				 getMdmsActionCriteria(actionRequest, actSearchFilter, actionmcq, actionmasterDetails, actionmoduleDetail,
+							actionmc); 
+			 }
+		
 		actionres = restTemplate.postForObject(url, actionmcq,String.class);
 		String jsonpath = "";
 		if(actionRequest.getActionMaster() != null){
@@ -586,7 +588,6 @@ public List<Action> getAllMDMSActions(ActionRequest actionRequest) throws JSONEx
 	}
 
 private MdmsCriteriaReq getRoleActionMDMSCriteria(ActionRequest actionRequest, String roleFilter) {
-	
 	MdmsCriteriaReq mcq = new MdmsCriteriaReq();
 	List<MasterDetail> masterDetails = new ArrayList<MasterDetail>();
 	List<ModuleDetail> moduleDetail = new ArrayList<ModuleDetail>();
@@ -640,7 +641,17 @@ private List<Action> convertToAction(ActionRequest actionRequest,JSONArray actio
 		act.setUrl(actionsArray.getJSONObject(i).getString("url"));
 		} else {act.setUrl("");}
 		if(actionsArray.getJSONObject(i).has("enabled")){
-		act.setEnabled(actionsArray.getJSONObject(i).getBoolean("enabled"));
+			// Handle both boolean and string values for "enabled" field
+			// This is needed because JsonPath.read().toString() in line 585 converts booleans to strings
+			// in Spring Boot 3.x, causing JSONException when calling getBoolean()
+			Object enabledValue = actionsArray.getJSONObject(i).get("enabled");
+			if (enabledValue instanceof Boolean) {
+				act.setEnabled((Boolean) enabledValue);
+			} else if (enabledValue instanceof String) {
+				act.setEnabled(Boolean.parseBoolean((String) enabledValue));
+			} else {
+				act.setEnabled(false);
+			}
 		} else {act.setEnabled(false);}
 		if(actionsArray.getJSONObject(i).has("id")){
 		act.setId(actionsArray.getJSONObject(i).getLong("id"));
@@ -693,6 +704,7 @@ private List<Action> convertToAction(ActionRequest actionRequest,JSONArray actio
 				ri.setDid("did");
 				ri.setKey("key");
 				ri.setMsgId("msgId");
+				ri.setRequesterId("requestId");
 		return ri;
 	}
 	

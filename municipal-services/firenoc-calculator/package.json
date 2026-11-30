@@ -1,6 +1,6 @@
 {
   "name": "egov-firenoc-calculator",
-  "version": "1.2.1",
+  "version": "1.2.3",
   "private": true,
   "description": "Starter project for an ES6 RESTful Express API",
   "main": "dist",
@@ -42,7 +42,7 @@
     "express-async-handler": "^1.1.4",
     "kafka-node": "^3.0.1",
     "morgan": "^1.8.0",
-    "pg": "^7.6.1",
+    "pg": "^8.11.0",
     "resource-router-middleware": "^0.6.0",
     "swagger-tools": "^0.10.4",
     "uuid": "^3.3.2",

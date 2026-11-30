@@ -16,7 +16,6 @@ import org.springframework.kafka.annotation.*;
 import org.springframework.kafka.config.*;
 import org.springframework.kafka.core.*;
 import org.springframework.kafka.listener.*;
-import org.springframework.kafka.listener.ErrorHandler;
 import org.springframework.stereotype.Service;
 import org.springframework.util.*;
 import org.springframework.web.client.RestClientException;
@@ -44,6 +43,9 @@ public class SmsNotificationListener {
     @Value("${kafka.topics.error.sms}")
     String errorSmsTopic;
 
+    @Value("${sms.enabled}")
+    Boolean smsEnable;
+
 
     @Autowired
     public SmsNotificationListener(
@@ -62,20 +64,26 @@ public class SmsNotificationListener {
         RequestContext.setId(UUID.randomUUID().toString());
         SMSRequest request = null;
         try {
-            request = objectMapper.convertValue(consumerRecord, SMSRequest.class);
-            if (request.getExpiryTime() != null && request.getCategory() == Category.OTP) {
-                Long expiryTime = request.getExpiryTime();
-                Long currentTime = System.currentTimeMillis();
-                if (expiryTime < currentTime) {
-                    log.info("OTP Expired");
-                    if (!StringUtils.isEmpty(expiredSmsTopic))
-                        kafkaTemplate.send(expiredSmsTopic, request);
+            if(!smsEnable){
+                log.info("Sms service is disable to enable the notification service set the value of sms.enable flag as true");
+            }
+            else{
+                request = objectMapper.convertValue(consumerRecord, SMSRequest.class);
+                if (request.getExpiryTime() != null && request.getCategory() == Category.OTP) {
+                    Long expiryTime = request.getExpiryTime();
+                    Long currentTime = System.currentTimeMillis();
+                    if (expiryTime < currentTime) {
+                        log.info("OTP Expired");
+                        if (!StringUtils.isEmpty(expiredSmsTopic))
+                            kafkaTemplate.send(expiredSmsTopic, request);
+                    } else {
+                        smsService.sendSMS(request.toDomain());
+                    }
                 } else {
                     smsService.sendSMS(request.toDomain());
                 }
-            } else {
-                smsService.sendSMS(request.toDomain());
             }
+
         } catch (RestClientException rx) {
             log.info("Going to backup SMS Service", rx);
             if (!StringUtils.isEmpty(backupSmsTopic))

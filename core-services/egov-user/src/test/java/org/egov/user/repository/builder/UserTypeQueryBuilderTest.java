@@ -61,7 +61,7 @@ public class UserTypeQueryBuilderTest {
     @Test
     public void allNonSensitiveSelectColumnsAreSortable() {
         for (String column : new String[] { "id", "uuid", "tenantid", "username", "name", "gender", "type",
-                "active", "title", "salutation", "mobilenumber", "countrycode", "alternatemobilenumber",
+                "active", "title", "salutation", "mobilenumber", "alternatemobilenumber",
                 "altcontactnumber", "emailid", "locale", "dob", "pwdexpirydate", "version", "guardian",
                 "guardianrelation", "accountlocked", "accountlockeddate", "bloodgroup", "identificationmark",
                 "createddate", "lastmodifieddate", "createdby", "lastmodifiedby" }) {

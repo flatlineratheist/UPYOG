@@ -1,6 +1,8 @@
 package org.egov.nationaldashboardingest.web.controllers;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
+
+import jakarta.validation.Valid;
 import lombok.extern.slf4j.Slf4j;
 import org.egov.common.contract.response.ResponseInfo;
 import org.egov.nationaldashboardingest.service.IngestService;
@@ -15,7 +17,6 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.bind.annotation.RestController;
 
-import javax.validation.Valid;
 import java.util.List;
 
 @Slf4j
@@ -32,6 +33,16 @@ public class MetricIngestController {
     @Autowired
     private ResponseInfoFactory responseInfoFactory;
 
+    /*
+     * It does the following:
+        Receives a POST request with a JSON body mapped to IngestRequest.
+        Logs the received data.
+        Calls the ingestService.ingestData() method to process the data.
+        Constructs a ResponseInfo using a factory.
+        Builds an IngestResponse containing responseInfo and responseHash.
+        Returns the response to the client.
+     * 
+     */
     @RequestMapping(value="/_ingest", method = RequestMethod.POST)
     public ResponseEntity<IngestResponse> create(@RequestBody @Valid IngestRequest ingestRequest) {
         log.info("Received request: " + ingestRequest.getIngestData().toString());

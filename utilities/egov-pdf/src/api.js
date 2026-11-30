@@ -7,12 +7,22 @@ const { Pool } = require('pg');
 const { log } = require("console");
 
 
+// const pool = new Pool({
+//   user: config.DB_USER,
+//   host: config.DB_HOST,
+//   database: config.DB_NAME,
+//   password: config.DB_PASSWORD,
+//   port: config.DB_PORT,
+// });
 const pool = new Pool({
   user: config.DB_USER,
   host: config.DB_HOST,
   database: config.DB_NAME,
   password: config.DB_PASSWORD,
   port: config.DB_PORT,
+  ssl: {
+    rejectUnauthorized: false
+  }
 });
 
 auth_token = config.auth_token;
@@ -427,10 +437,44 @@ async function getPropertyDeatils(requestinfo,tenantId,propertyIds,connectionnoT
 
 
 async function create_pdf(tenantId, key, data, requestinfo) {
+  let headers = {
+    // Add your desired headers here
+    "content-type": "application/json;charset=UTF-8",
+    accept: "application/json, text/plain, */*",
+    "TENANTID":tenantId
+  };
+
   return await axios({
     responseType: "stream",
     method: "post",
     url: url.resolve(config.host.pdf, config.paths.pdf_create),
+    data: Object.assign(requestinfo, data),
+    params: {
+      tenantId: tenantId,
+      key: key,
+    },
+    headers: headers, // Include the headers in the request
+  });
+}
+
+async function create_pdf_and_upload(tenantId, key, data, requestinfo) {
+  return await axios({
+    //responseType: "stream",
+    method: "post",
+    url: url.resolve(config.host.pdf, config.paths.pdf_create_upload),
+    data: Object.assign(requestinfo, data),
+    params: {
+      tenantId: tenantId,
+      key: key,
+    },
+  });
+}
+
+async function create_pdf_and_upload(tenantId, key, data, requestinfo) {
+  return await axios({
+    //responseType: "stream",
+    method: "post",
+    url: url.resolve(config.host.pdf, config.paths.pdf_create_upload),
     data: Object.assign(requestinfo, data),
     params: {
       tenantId: tenantId,
