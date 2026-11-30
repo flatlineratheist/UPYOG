@@ -61,8 +61,6 @@ import { PGRAIComponents, PGRAILinks, PGRAIModule } from "@nudmcdgnpm/upyog-ui-m
 // import { initReportsComponents } from "@upyog/digit-ui-module-reports";
 
 initLibraries();
-initBMCComponents();
-initDEONARComponents();
 
 const enabledModules = [
   "BMC",
@@ -154,6 +152,8 @@ initFSMComponents();
 initDSSComponents();
 initMCollectComponents();
 initHRMSComponents();
+initDEONARComponents();
+initBMCComponents();
 initTLComponents();
 initReceiptsComponents();
 initOBPSComponents();
